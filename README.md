@@ -8,7 +8,7 @@ fetches today's day-ahead electricity prices from ENTSO-E, checks them, works ou
 by charging when power is cheap and selling when it is expensive, and publishes the result as a web page. No server,
 no database: the job, the data log and the page all live in this repository.
 
-**Live report:** https://nikoswahlberg.github.io/Nordic-Power-Brief/
+**Live report:** https://nikoswahlberg.github.io/Nordic-Power-Brief/ (The Daily Brief workflow has been disabled) 
 
 ## Module 1: battery arbitrage P&L
 
