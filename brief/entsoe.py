@@ -8,6 +8,7 @@ The parser below forward-fills those gaps, which naive parsers get wrong.
 from __future__ import annotations
 
 import os
+import time as time_module
 import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -41,8 +42,19 @@ def fetch_xml(day: date, zone: str = "FI", token: str | None = None) -> str:
         "periodStart": start.strftime("%Y%m%d%H%M"),
         "periodEnd": end.strftime("%Y%m%d%H%M"),
     }
-    r = requests.get(API_URL, params=params, timeout=60)
-    r.raise_for_status()
+    for attempt in range(3):
+        try:
+            r = requests.get(API_URL, params=params, timeout=60)
+            r.raise_for_status()
+        except requests.exceptions.HTTPError as exc:
+            if exc.response is None or exc.response.status_code < 500 or attempt == 2:
+                raise
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+            if attempt == 2:
+                raise
+        else:
+            break
+        time_module.sleep(2**attempt)
     if "Acknowledgement_MarketDocument" in r.text:
         raise RuntimeError(f"ENTSO-E returned no data for {zone} {day}: {r.text[:300]}")
     return r.text
